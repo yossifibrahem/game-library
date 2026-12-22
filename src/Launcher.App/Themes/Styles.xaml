@@ -1,5 +1,6 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:models="clr-namespace:Launcher.Core.Models;assembly=Launcher.Core">
     <FontFamily x:Key="UiFont">/CozyLauncher;component/Resources/Fonts/#Nunito, Segoe UI</FontFamily>
     <BooleanToVisibilityConverter x:Key="ShowWhenTrue" />
     <Style x:Key="AppWindow" TargetType="Window">
@@ -60,6 +61,62 @@
         <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style x:Key="ToolbarRadio" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+        <Setter Property="Margin" Value="0,0,5,0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Face" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource OutlineBrush}"
+                            BorderThickness="1" CornerRadius="9" Padding="9,5">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource SelectedBrush}"/>
+                            <Setter Property="FontWeight" Value="Bold"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="StatusChip" TargetType="Border">
+        <Setter Property="Padding" Value="8,2"/>
+        <Setter Property="CornerRadius" Value="7"/>
+        <Setter Property="Background" Value="{DynamicResource SunflowerBrush}"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Game.Status}" Value="{x:Static models:GameStatus.Playing}">
+                <Setter Property="Background" Value="{DynamicResource TealBrush}"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Game.Status}" Value="{x:Static models:GameStatus.Finished}">
+                <Setter Property="Background" Value="{DynamicResource LavenderBrush}"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Game.Status}" Value="{x:Static models:GameStatus.Dropped}">
+                <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style TargetType="TabItem">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabItem">
+                    <Border x:Name="Tab" Background="{DynamicResource SurfaceBrush}" Padding="11,7"
+                            BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1" CornerRadius="7,7,0,0">
+                        <ContentPresenter ContentSource="Header" RecognizesAccessKey="True"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Tab" Property="Background" Value="{DynamicResource SelectedBrush}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
     <Style TargetType="TextBox">
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />

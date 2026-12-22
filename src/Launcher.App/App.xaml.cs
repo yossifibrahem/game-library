@@ -12,13 +12,19 @@ namespace Launcher.App;
 public partial class App : Application
 {
     private ServiceProvider? services;
+    internal static ArtworkLibrary Artwork { get; private set; } = null!;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        var databasePath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CozyLauncher", "Library.db");
+        var overrideDirectory = Environment.GetEnvironmentVariable("COZY_LAUNCHER_DATA_DIRECTORY");
+        var dataDirectory = string.IsNullOrWhiteSpace(overrideDirectory)
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CozyLauncher")
+            : Path.GetFullPath(overrideDirectory);
+        var databasePath = Path.Combine(dataDirectory, "Library.db");
+        Artwork = new ArtworkLibrary(dataDirectory);
         services = new ServiceCollection()
+            .AddSingleton(Artwork)
             .AddSingleton(new LibraryStore(databasePath))
             .AddSingleton<IGameRepository>(provider => provider.GetRequiredService<LibraryStore>())
             .AddSingleton<ISettingsService>(provider => provider.GetRequiredService<LibraryStore>())

@@ -14,4 +14,11 @@
     <SolidColorBrush x:Key="SelectedBrush" Color="#FDE2DA" />
     <SolidColorBrush x:Key="ErrorBrush" Color="#92333C" />
     <SolidColorBrush x:Key="ShadowBrush" Color="#49333E" />
+    <SolidColorBrush x:Key="RailBrush" Color="#F7EBE2" />
+    <SolidColorBrush x:Key="ToolbarBrush" Color="#FFFAF4" />
+    <SolidColorBrush x:Key="FieldBrush" Color="#FBF0E6" />
+    <SolidColorBrush x:Key="SeparatorBrush" Color="#E8D8CF" />
+    <SolidColorBrush x:Key="PosterLavenderBrush" Color="#DCD0EE" />
+    <SolidColorBrush x:Key="PosterTealBrush" Color="#C4E1DC" />
+    <SolidColorBrush x:Key="PosterCoralBrush" Color="#F3D0BD" />
 </ResourceDictionary>

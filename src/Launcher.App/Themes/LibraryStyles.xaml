@@ -1,0 +1,181 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:controls="clr-namespace:Launcher.App.Controls">
+    <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="Styles.xaml"/></ResourceDictionary.MergedDictionaries>
+    <Geometry x:Key="IconBrand">M5,10 H19 M7,6 H17 L20,9 V18 A2,2 0 0 1 18,20 H6 A2,2 0 0 1 4,18 V9 Z M10,15 H14</Geometry>
+    <Geometry x:Key="IconLibrary">M4,4 H8 V20 H4 Z M11,4 H15 V20 H11 Z M18,5 L20,4 L23,19 L20,20 Z</Geometry>
+    <Geometry x:Key="IconHeart">M12,20 L4.7,13 A4.5,4.5 0 0 1 11,6.6 L12,7.7 L13,6.6 A4.5,4.5 0 0 1 19.3,13 Z</Geometry>
+    <Geometry x:Key="IconHidden">M3,3 L21,21 M10,10 A3,3 0 0 0 14,14 M6,6 C4,7 2.8,9.2 2,12 C4,16 7.5,18 12,18 C13.7,18 15.4,17.6 17,16.5 M9,6 C10,5.7 11,5.6 12,5.6 C16.5,5.6 20,8 22,12 C21.5,13 20.8,14 20,14.6</Geometry>
+    <Geometry x:Key="IconSearch">M15.5,15.5 L20,20 M17,10.8 A6.2,6.2 0 1 1 4.6,10.8 A6.2,6.2 0 1 1 17,10.8</Geometry>
+    <Geometry x:Key="IconPlus">M12,5 V19 M5,12 H19</Geometry>
+    <Geometry x:Key="IconGrid">M4,4 H10 V10 H4 Z M14,4 H20 V10 H14 Z M4,14 H10 V20 H4 Z M14,14 H20 V20 H14 Z</Geometry>
+    <Geometry x:Key="IconList">M5,6 H19 M5,12 H19 M5,18 H19</Geometry>
+    <Geometry x:Key="IconFilter">M4,6 H20 M7,12 H17 M10,18 H14</Geometry>
+    <Geometry x:Key="IconSort">M7,4 V20 M4,17 L7,20 L10,17 M17,20 V4 M14,7 L17,4 L20,7</Geometry>
+    <Geometry x:Key="IconAsc">M7,18 V5 M4,8 L7,5 L10,8 M13,7 H17 M13,12 H19 M13,17 H21</Geometry>
+    <Geometry x:Key="IconDesc">M7,5 V18 M4,15 L7,18 L10,15 M13,7 H21 M13,12 H19 M13,17 H17</Geometry>
+    <Geometry x:Key="IconSize">M9,4 H4 V9 M15,4 H20 V9 M20,15 V20 H15 M9,20 H4 V15 M9,9 H15 V15 H9 Z</Geometry>
+    <Geometry x:Key="IconAppearance">M12,2 V5 M12,19 V22 M2,12 H5 M19,12 H22 M4.9,4.9 L7,7 M17,17 L19.1,19.1 M19.1,4.9 L17,7 M7,17 L4.9,19.1 M16,12 A4,4 0 1 1 8,12 A4,4 0 1 1 16,12</Geometry>
+    <Geometry x:Key="IconBack">M19,12 H5 M11,6 L5,12 L11,18</Geometry>
+    <Geometry x:Key="IconChevron">M6,9 L12,15 L18,9</Geometry>
+    <Geometry x:Key="IconPlay">M9,5.5 L19,12 L9,18.5 Z</Geometry>
+    <Geometry x:Key="IconRunning">M9,9 H15 V15 H9 Z</Geometry>
+    <Geometry x:Key="IconInfo">M12,10 V16 M12,7.4 V7.6 M21,12 A9,9 0 1 1 3,12 A9,9 0 1 1 21,12</Geometry>
+    <Geometry x:Key="IconMore">M5,12 H5.2 M12,12 H12.2 M19,12 H19.2</Geometry>
+    <Geometry x:Key="IconClose">M6,6 L18,18 M18,6 L6,18</Geometry>
+    <Geometry x:Key="IconController">M7.5,7 H16.5 C18.5,7 19.8,8.5 20.4,10.8 L21.5,15.6 C22,17.8 20.1,19.1 18.5,17.9 L15.5,15.5 H8.5 L5.5,17.9 C3.9,19.1 2,17.8 2.5,15.6 L3.6,10.8 C4.2,8.5 5.5,7 7.5,7 Z M6.2,11.5 H10.6 M8.4,9.3 V13.7 M15.5,11.2 H15.7 M17.7,13.1 H17.9</Geometry>
+    <Geometry x:Key="IconEdit">M4,16 L15.5,4.5 L19.5,8.5 L8,20 H4 Z M13,7 L17,11</Geometry>
+    <Geometry x:Key="IconTrash">M4,7 H20 M9,7 V4 H15 V7 M6,7 L7,20 H17 L18,7 M10,11 V16 M14,11 V16</Geometry>
+    <Style TargetType="controls:Glyph">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+        <Setter Property="Width" Value="19"/>
+        <Setter Property="Height" Value="19"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:Glyph">
+                    <Viewbox>
+                        <Canvas Width="24" Height="24">
+                            <Path x:Name="Stroke" Data="{TemplateBinding Data}" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.75"
+                                  StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Canvas>
+                    </Viewbox>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Filled" Value="True">
+                            <Setter TargetName="Stroke" Property="Fill" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="QuietAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="MinHeight" Value="36"/>
+        <Setter Property="Padding" Value="10,5"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"
+                                          RecognizesAccessKey="True"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="{DynamicResource SoftBrush}"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Background" Value="{DynamicResource SelectedBrush}"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.5"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    </Style>
+
+    <Style x:Key="UtilityToggle" TargetType="ToggleButton">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Padding" Value="9,5"/>
+        <Setter Property="MinHeight" Value="36"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="Face" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="8">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource SoftBrush}"/></Trigger>
+                        <Trigger Property="IsChecked" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource SelectedBrush}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="RailLink" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Height" Value="43"/>
+        <Setter Property="Margin" Value="0,0,0,4"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid>
+                        <Border x:Name="Face" Background="Transparent" CornerRadius="9" Padding="12,0">
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                        </Border>
+                        <Border x:Name="Mark" Background="{DynamicResource AccentBrush}" Visibility="Collapsed" CornerRadius="2"
+                                Width="3" Height="16" HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource SoftBrush}"/></Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                            <Setter Property="FontWeight" Value="Bold"/>
+                            <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource SelectedBrush}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ViewSwitch" TargetType="RadioButton" BasedOn="{StaticResource ToolbarRadio}">
+        <Setter Property="Margin" Value="0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Face" Background="Transparent" CornerRadius="7" Width="35" Height="32">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource SoftBrush}"/></Trigger>
+                        <Trigger Property="IsChecked" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource SelectedBrush}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="CoverIconButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Height" Value="34"/>
+        <Setter Property="Width" Value="34"/>
+        <Setter Property="MinHeight" Value="34"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="Foreground" Value="#FFFAF8"/>
+        <Setter Property="Background" Value="#DD221D31"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Face" Background="{TemplateBinding Background}" CornerRadius="17">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Opacity" Value="0.83"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Opacity" Value="0.67"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Face" Property="Opacity" Value="0.7"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="MenuItem">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+    </Style>
+    <Style TargetType="ContextMenu">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlineBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="Padding" Value="4"/>
+    </Style>
+</ResourceDictionary>

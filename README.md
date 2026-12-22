@@ -1,6 +1,6 @@
 ﻿# Cozy Game Launcher
 
-Cozy Game Launcher is a local Windows desktop library for PC games. Milestone 1 adds a themed shelf and manual game launching. It works offline and needs no API keys.
+Cozy Game Launcher is a local Windows desktop library for PC games. Browse in a resizable cover grid or a list, organize your games, and launch them from your shelf. The library works offline without API keys.
 
 ## Build and run
 
@@ -25,15 +25,16 @@ The first build may need internet access to restore dependencies. The applicatio
 
 ## Try the launcher
 
-1. Select **Add game** and choose an `.exe`, `.lnk` or `.bat`. A shortcut must point to a local executable or batch file. Review its resolved file and launch settings before saving.
-2. Leave the working folder blank to start the game in the target file's folder. Use **Edit** to set arguments, choose a different folder, or request administrator privileges.
-3. Select **Play**, double-click a game, or focus its shelf entry and press Enter. Batch files require confirmation on every launch. If a batch file's path contains a percent sign, move it to another folder or rename it before launching. Each game stays blocked while its directly launched process runs. You can launch other games during that time.
-4. If the game file moved, select **Locate file** when prompted and save its new location. **Remove** takes the entry off your shelf and leaves the game files on your PC.
-5. Use **Theme** to switch between Cream, Dusk, and Follow Windows.
+1. Select **Add game** or drop one or more `.exe`, `.lnk` or `.bat` files onto the window. A shortcut must point to a local executable or batch file. For multiple files, review the titles and resolved paths before adding the selected games.
+2. Use **Search** to find titles, genres and tags. **Filters** narrows the current section by genres, tags and status. **Grid**, **List**, cover size and sorting are remembered between sessions.
+3. Use the heart button to mark a favorite. Open **Details** to see the game page, then select **Edit game** for metadata, genres, tags, artwork and launch settings. You can add local PNG, JPEG and BMP files. The launcher stores its own copies under `%LOCALAPPDATA%\CozyLauncher\Artwork`.
+4. Choose **Hide game** from Details or the item's context menu. Open **Hidden** to find it and choose **Unhide game**. **Remove** takes the entry off your shelf and leaves the game files on your PC.
+5. Select **Play**, double-click a game, or focus its shelf entry and press Enter. A blank working folder uses the target file's folder. Batch files require confirmation on every launch and their paths must be free of percent signs. Each game stays blocked while its directly launched process runs, and other games remain available.
+6. If a game file moved, select **Locate file** when prompted and save its new location. Use **Theme** to switch between Cream, Dusk, and Follow Windows.
 
 ## Artwork and metadata keys
 
-Artwork and metadata settings arrive in milestone 3. When available, you can get a key from your [SteamGridDB API preferences](https://www.steamgriddb.com/profile/preferences/api) and request a key through the [RAWG API portal](https://rawg.io/apidocs).
+Online artwork and metadata arrive in milestone 3. When available, you can get a key from your [SteamGridDB API preferences](https://www.steamgriddb.com/profile/preferences/api) and request a key through the [RAWG API portal](https://rawg.io/apidocs).
 
 ## Typeface
 

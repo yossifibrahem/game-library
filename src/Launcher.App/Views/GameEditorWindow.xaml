@@ -1,38 +1,94 @@
 ﻿<Window x:Class="Launcher.App.Views.GameEditorWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Width="510" SizeToContent="Height" MinWidth="370" MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}"
-        ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
-        Style="{StaticResource AppWindow}">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel x:Name="EditorForm" Margin="24,16,24,22">
-            <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="25" FontWeight="Bold" Margin="0,0,0,16" />
-            <Label Content="_Title" Target="{Binding ElementName=GameTitle}" />
-            <TextBox x:Name="GameTitle" Margin="0,0,0,12" />
-            <Label Content="Game _file" Target="{Binding ElementName=TargetPath}" />
-            <DockPanel Margin="0,0,0,12">
-                <Button Content="Browse…" DockPanel.Dock="Right" Click="BrowseTarget"
-                        AutomationProperties.Name="Browse for game file" Margin="8,0,0,0" />
-                <TextBox x:Name="TargetPath" IsReadOnly="True" />
-            </DockPanel>
-            <Label Content="Launch a_rguments" Target="{Binding ElementName=Arguments}" />
-            <TextBox x:Name="Arguments" Margin="0,0,0,12" />
-            <Label Content="_Working folder" Target="{Binding ElementName=WorkingFolder}" />
-            <DockPanel>
-                <Button Content="Browse…" DockPanel.Dock="Right" Click="BrowseFolder"
-                        AutomationProperties.Name="Browse for working folder" Margin="8,0,0,0" />
-                <TextBox x:Name="WorkingFolder" />
-            </DockPanel>
-            <TextBlock Text="Leave blank to use the game file’s folder." Margin="0,4,0,12"
-                       Foreground="{DynamicResource MutedBrush}" FontSize="13" TextWrapping="Wrap" />
-            <CheckBox x:Name="Administrator" Content="Run as _administrator"
-                      Foreground="{DynamicResource TextBrush}" />
-            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{DynamicResource ErrorBrush}"
-                       Margin="0,7,0,0" AutomationProperties.LiveSetting="Polite" />
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,11,0,0">
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:controls="clr-namespace:Launcher.App.Controls"
+ Width="590" Height="650" MinWidth="380" MinHeight="380" ShowInTaskbar="False"
+ WindowStartupLocation="CenterOwner" Style="{StaticResource AppWindow}">
+    <Grid x:Name="EditorForm" Margin="20,15,20,18">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="25" FontWeight="Bold" Margin="0,0,0,12" />
+        <TabControl x:Name="Sections" Grid.Row="1" Background="{DynamicResource BackgroundBrush}"
+                    BorderBrush="{DynamicResource OutlineBrush}" Foreground="{DynamicResource TextBrush}">
+            <TabItem Header="_General">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12">
+                        <Label Content="_Title" Target="{Binding ElementName=GameTitle}" />
+                        <TextBox x:Name="GameTitle" Margin="0,0,0,10" />
+                        <Label Content="_Status" Target="{Binding ElementName=Status}" />
+                        <ComboBox x:Name="Status" DisplayMemberPath="Label" SelectedValuePath="Value" HorizontalAlignment="Left" Margin="0,0,0,10" />
+                        <Label Content="_Description" Target="{Binding ElementName=Description}" />
+                        <TextBox x:Name="Description" AcceptsReturn="True" TextWrapping="Wrap" Height="86" VerticalContentAlignment="Top"
+                                 VerticalScrollBarVisibility="Auto" Margin="0,0,0,10" />
+                        <Label Content="_Release date (YYYY-MM-DD)" Target="{Binding ElementName=ReleaseDate}" />
+                        <TextBox x:Name="ReleaseDate" Margin="0,0,0,10" />
+                        <Label Content="De_velopers (comma-separated)" Target="{Binding ElementName=Developers}" />
+                        <TextBox x:Name="Developers" Margin="0,0,0,10" />
+                        <Label Content="_Publishers (comma-separated)" Target="{Binding ElementName=Publishers}" />
+                        <TextBox x:Name="Publishers" Margin="0,0,0,10" />
+                        <Label Content="Genres" />
+                        <controls:TagEditor x:Name="Genres" AutomationProperties.Name="Add a genre" Margin="0,0,0,10" />
+                        <Label Content="Tags" />
+                        <controls:TagEditor x:Name="Tags" AutomationProperties.Name="Add a tag" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="_Artwork">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12">
+                        <WrapPanel Margin="0,0,0,10">
+                            <Button Content="Choose cover…" Tag="Cover" Click="ChooseArtwork" Margin="0,0,6,5" />
+                            <Button Content="Choose hero…" Tag="Hero" Click="ChooseArtwork" Margin="0,0,6,5" />
+                            <Button Content="Choose logo…" Tag="Logo" Click="ChooseArtwork" Margin="0,0,6,5" />
+                            <Button Content="Add screenshots…" Tag="Screenshot" Click="ChooseArtwork" Margin="0,0,6,5" />
+                        </WrapPanel>
+                        <ItemsControl x:Name="ArtworkItems">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border CornerRadius="9" Padding="8" Margin="0,0,0,6" Background="{DynamicResource SurfaceBrush}">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="Clear" Click="ClearArtwork" Tag="{Binding}" Margin="8,0,0,0" />
+                                            <controls:ArtworkImage DockPanel.Dock="Left" ArtworkPath="{Binding PreviewPath}"
+                                                                   Width="43" Height="28" Margin="0,0,7,0"/>
+                                            <TextBlock VerticalAlignment="Center" TextWrapping="Wrap">
+                                                <Run Text="{Binding Kind, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Name, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="_Launch">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12">
+                        <Label Content="Game _file" Target="{Binding ElementName=TargetPath}" />
+                        <DockPanel Margin="0,0,0,10">
+                            <Button Content="Browse…" DockPanel.Dock="Right" Click="BrowseTarget" AutomationProperties.Name="Browse for game file" Margin="8,0,0,0" />
+                            <TextBox x:Name="TargetPath" IsReadOnly="True" />
+                        </DockPanel>
+                        <Label Content="Launch a_rguments" Target="{Binding ElementName=Arguments}" />
+                        <TextBox x:Name="Arguments" Margin="0,0,0,10" />
+                        <Label Content="_Working folder" Target="{Binding ElementName=WorkingFolder}" />
+                        <DockPanel>
+                            <Button Content="Browse…" DockPanel.Dock="Right" Click="BrowseFolder" AutomationProperties.Name="Browse for working folder" Margin="8,0,0,0" />
+                            <TextBox x:Name="WorkingFolder" />
+                        </DockPanel>
+                        <TextBlock Text="Leave blank to use the game file’s folder." Margin="0,4,0,12"
+                                   Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+                        <CheckBox x:Name="Administrator" Content="Run as _administrator" Foreground="{DynamicResource TextBrush}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+        <DockPanel Grid.Row="2" Margin="0,12,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
                 <Button Content="Cancel" IsCancel="True" Margin="0,0,8,0" />
-                <Button Content="_Save game" Click="Save" IsDefault="True" Style="{StaticResource PrimaryButton}" />
+                <Button Content="_Save game" Click="Save" Style="{StaticResource PrimaryButton}" />
             </StackPanel>
-        </StackPanel>
-    </ScrollViewer>
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{DynamicResource ErrorBrush}"
+                       AutomationProperties.LiveSetting="Polite" Margin="0,0,10,0" />
+        </DockPanel>
+    </Grid>
 </Window>

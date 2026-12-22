@@ -1,184 +1,413 @@
 ﻿<Window x:Class="Launcher.App.Views.MainWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:vm="clr-namespace:Launcher.App.ViewModels"
-        Title="Cozy Launcher" Width="960" Height="660" MinWidth="540" MinHeight="440"
-        WindowStartupLocation="CenterScreen" Style="{StaticResource AppWindow}">
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:controls="clr-namespace:Launcher.App.Controls"
+ xmlns:models="clr-namespace:Launcher.Core.Models;assembly=Launcher.Core"
+ xmlns:views="clr-namespace:Launcher.App.Views"
+ Title="Cozy Launcher" Width="1190" Height="792" MinWidth="540" MinHeight="430"
+ WindowStartupLocation="CenterScreen" Style="{StaticResource AppWindow}" AllowDrop="True"
+ PreviewDragOver="DragOverWindow" DragLeave="LeaveWindow" PreviewDrop="DropOnWindow"
+ Closing="ClosingWindow" PreviewKeyDown="WindowKeyDown" SizeChanged="WindowSizeChanged">
+    <Window.Resources>
+        <Style x:Key="ShelfItems" TargetType="ListBox">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
+            <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True"/>
+            <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling"/>
+            <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel"/>
+        </Style>
+        <Style x:Key="ShelfItem" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem"><ContentPresenter /></ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource OutlineBrush}"
-                BorderThickness="0,0,0,1" Padding="24,12">
-            <DockPanel LastChildFill="False">
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Background="{DynamicResource AccentBrush}" CornerRadius="11" Height="34" Width="34">
-                        <Path Data="M3,9 L3,3 17,3 17,9 M3,9 L3,16 17,16 17,9 M7,12 L13,12"
-                              Stroke="{DynamicResource AccentTextBrush}" StrokeThickness="1.6"
-                              StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="10"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Track x:Name="PART_Track" IsDirectionReversed="True" Focusable="False">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="{x:Static ScrollBar.PageUpCommand}" Focusable="False">
+                                    <RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.DecreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb Focusable="False"><Thumb.Template>
+                                    <ControlTemplate TargetType="Thumb">
+                                        <Border x:Name="Grip" Background="{DynamicResource OutlineBrush}" CornerRadius="3" Margin="3,3,2,3"/>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Grip" Property="Background" Value="{DynamicResource MutedBrush}"/></Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Thumb.Template></Thumb>
+                            </Track.Thumb>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="{x:Static ScrollBar.PageDownCommand}" Focusable="False">
+                                    <RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.IncreaseRepeatButton>
+                        </Track>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="GameSurface" TargetType="Border">
+            <Setter Property="Tag" Value="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}"/>
+            <Setter Property="ContextMenu">
+                <Setter.Value>
+                    <ContextMenu DataContext="{Binding PlacementTarget, RelativeSource={RelativeSource Self}}">
+                        <MenuItem Header="Play" InputGestureText="Enter" Command="{Binding Tag.PlayCommand}" CommandParameter="{Binding DataContext}"/>
+                        <MenuItem Header="Game details" InputGestureText="Space" Command="{Binding Tag.OpenDetailsCommand}" CommandParameter="{Binding DataContext}"/>
+                        <MenuItem Header="{Binding DataContext.FavoriteLabel}" Command="{Binding Tag.ToggleFavoriteCommand}" CommandParameter="{Binding DataContext}"/>
+                        <Separator/>
+                        <MenuItem Header="Edit game" Command="{Binding Tag.EditGameCommand}" CommandParameter="{Binding DataContext}"/>
+                        <MenuItem Header="{Binding DataContext.HiddenLabel}" Command="{Binding Tag.ToggleHiddenCommand}" CommandParameter="{Binding DataContext}"/>
+                        <MenuItem Header="Remove from library" Command="{Binding Tag.RemoveGameCommand}" CommandParameter="{Binding DataContext}"/>
+                    </ContextMenu>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Poster" TargetType="Border" BasedOn="{StaticResource GameSurface}">
+            <Setter Property="Padding" Value="2"/>
+            <Setter Property="CornerRadius" Value="13"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="RenderTransform"><Setter.Value><TranslateTransform/></Setter.Value></Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsCurrent}" Value="True"><Setter Property="Background" Value="{DynamicResource AccentBrush}"/></DataTrigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                        <DoubleAnimation Storyboard.TargetProperty="RenderTransform.Y" To="-2" Duration="0:0:0.17"/>
+                    </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                    <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                        <DoubleAnimation Storyboard.TargetProperty="RenderTransform.Y" To="0" Duration="0:0:0.17"/>
+                    </Storyboard></BeginStoryboard></Trigger.ExitActions>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="CoverFallback" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource PosterLavenderBrush}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding CoverTone}" Value="1"><Setter Property="Background" Value="{DynamicResource PosterTealBrush}"/></DataTrigger>
+                <DataTrigger Binding="{Binding CoverTone}" Value="2"><Setter Property="Background" Value="{DynamicResource PosterCoralBrush}"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="StatusDot" TargetType="Ellipse">
+            <Setter Property="Width" Value="7"/><Setter Property="Height" Value="7"/>
+            <Setter Property="Fill" Value="{DynamicResource MutedBrush}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Game.Status}" Value="{x:Static models:GameStatus.Playing}"><Setter Property="Fill" Value="{DynamicResource TealBrush}"/></DataTrigger>
+                <DataTrigger Binding="{Binding Game.Status}" Value="{x:Static models:GameStatus.Finished}"><Setter Property="Fill" Value="{DynamicResource LavenderBrush}"/></DataTrigger>
+                <DataTrigger Binding="{Binding Game.Status}" Value="{x:Static models:GameStatus.Dropped}"><Setter Property="Fill" Value="{DynamicResource AccentBrush}"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <DataTemplate x:Key="GridCardTemplate">
+            <Border x:Name="Card" Style="{StaticResource Poster}" Focusable="True" FocusVisualStyle="{StaticResource FocusRing}"
+                    AutomationProperties.Name="{Binding Game.Title}" AutomationProperties.HelpText="Enter plays. Space opens details."
+                    Width="{Binding CardWidth, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,3,16,17" PreviewMouseLeftButtonDown="CardMouseDown" GotKeyboardFocus="CardFocused">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <controls:ClippedArtwork CornerRadius="11" Height="{Binding CoverHeight, RelativeSource={RelativeSource AncestorType=Window}}">
+                        <Grid>
+                            <Border Style="{StaticResource CoverFallback}"/>
+                            <controls:Glyph Data="{StaticResource IconController}" Width="46" Height="46" Foreground="{DynamicResource TextBrush}" Opacity="0.63"/>
+                            <controls:ArtworkImage ArtworkPath="{Binding Cover}" Stretch="UniformToFill"/>
+                            <Border x:Name="CoverShade" Opacity="0" IsHitTestVisible="False">
+                                <Border.Background><LinearGradientBrush StartPoint="0,0.18" EndPoint="0,1">
+                                    <GradientStop Color="#00000000" Offset="0"/><GradientStop Color="#2F160F23" Offset="0.54"/><GradientStop Color="#DD130E1B" Offset="1"/>
+                                </LinearGradientBrush></Border.Background>
+                            </Border>
+                            <Button x:Name="CoverFavorite" Style="{StaticResource CoverIconButton}" VerticalAlignment="Top" HorizontalAlignment="Right"
+                                    Margin="8" Opacity="0" ToolTip="{Binding FavoriteLabel}" AutomationProperties.Name="{Binding FavoriteLabel}" Command="{Binding DataContext.ToggleFavoriteCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
+                                <controls:Glyph Data="{StaticResource IconHeart}" Filled="{Binding Game.IsFavorite}" Width="17" Height="17"/>
+                            </Button>
+                            <StackPanel x:Name="CoverActions" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="8" Opacity="0">
+                                <Button Style="{StaticResource CoverIconButton}" ToolTip="Game details (Space)" AutomationProperties.Name="Game details"
+                                        Margin="0,0,6,0" Command="{Binding DataContext.OpenDetailsCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"><controls:Glyph Data="{StaticResource IconInfo}" /></Button>
+                                <Button Style="{StaticResource CoverIconButton}" Background="{DynamicResource AccentBrush}"
+                                        Foreground="{DynamicResource AccentTextBrush}" ToolTip="{Binding PlayLabel}" AutomationProperties.Name="{Binding PlayLabel}"
+                                        IsEnabled="{Binding CanPlay}" Command="{Binding DataContext.PlayCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"><controls:Glyph Data="{StaticResource IconPlay}" x:Name="CoverPlayIcon" Filled="True"/></Button>
+                            </StackPanel>
+                        </Grid>
+                    </controls:ClippedArtwork>
+                    <Border Grid.Row="1" x:Name="Caption" CornerRadius="0,0,10,10" Background="{DynamicResource BackgroundBrush}" Padding="3,6,3,3">
+                        <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Game.Title}" FontWeight="Bold" FontSize="15" TextTrimming="CharacterEllipsis" ToolTip="{Binding Game.Title}"/>
+                            <Ellipse Grid.Column="1" Style="{StaticResource StatusDot}" Margin="6,0,1,0" ToolTip="{Binding Game.Status}" AutomationProperties.Name="{Binding Game.Status}"/>
+                        </Grid>
                     </Border>
-                    <TextBlock Text="Cozy Launcher" FontSize="17" FontWeight="Bold"
-                               Margin="10,0,0,0" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsMouseOver, ElementName=Card}" Value="True">
+                    <Setter TargetName="CoverShade" Property="Opacity" Value="1"/>
+                    <Setter TargetName="CoverActions" Property="Opacity" Value="1"/>
+                    <Setter TargetName="CoverFavorite" Property="Opacity" Value="1"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsKeyboardFocusWithin, ElementName=Card}" Value="True">
+                    <Setter TargetName="CoverShade" Property="Opacity" Value="1"/>
+                    <Setter TargetName="CoverActions" Property="Opacity" Value="1"/>
+                    <Setter TargetName="CoverFavorite" Property="Opacity" Value="1"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Game.IsFavorite}" Value="True"><Setter TargetName="CoverFavorite" Property="Opacity" Value="1"/></DataTrigger>
+                <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                    <Setter TargetName="CoverActions" Property="Opacity" Value="1"/>
+                    <Setter TargetName="CoverPlayIcon" Property="Data" Value="{StaticResource IconRunning}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                    <Setter TargetName="Caption" Property="Background" Value="{DynamicResource SelectedBrush}"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <DataTemplate x:Key="ListGameTemplate">
+            <Border x:Name="Row" Style="{StaticResource GameSurface}" Padding="8,6,10,6" Margin="0,0,7,3" CornerRadius="9" Background="Transparent">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <controls:ClippedArtwork CornerRadius="5" Width="34" Height="45" Margin="0,0,12,0">
+                        <Grid><Border Style="{StaticResource CoverFallback}"/><controls:Glyph Data="{StaticResource IconController}" />
+                            <controls:ArtworkImage ArtworkPath="{Binding Cover}" Stretch="UniformToFill"/>
+                        </Grid>
+                    </controls:ClippedArtwork>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,7,0">
+                        <TextBlock Text="{Binding Game.Title}" FontSize="15" FontWeight="Bold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Game.Title}"/>
+                        <TextBlock Text="{Binding GenreLabel}" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource MutedBrush}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
+                                Visibility="{Binding WideLayout, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ShowWhenTrue}}">
+                        <Ellipse Style="{StaticResource StatusDot}" Margin="0,0,6,0"/>
+                        <TextBlock Text="{Binding Game.Status}" FontSize="12" Width="71" Foreground="{DynamicResource MutedBrush}"/>
+                        <TextBlock Text="{Binding LastPlayedLabel}" Width="151" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource MutedBrush}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource QuietAction}" ToolTip="{Binding FavoriteLabel}" AutomationProperties.Name="{Binding FavoriteLabel}" Command="{Binding DataContext.ToggleFavoriteCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
+                            <controls:Glyph Data="{StaticResource IconHeart}" Filled="{Binding Game.IsFavorite}"/>
+                        </Button>
+                        <Button Style="{StaticResource QuietAction}" ToolTip="Game details (Space)" AutomationProperties.Name="Game details" Command="{Binding DataContext.OpenDetailsCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"><controls:Glyph Data="{StaticResource IconInfo}" /></Button>
+                        <Button Style="{StaticResource QuietAction}" ToolTip="{Binding PlayLabel}" AutomationProperties.Name="{Binding PlayLabel}" IsEnabled="{Binding CanPlay}" Command="{Binding DataContext.PlayCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
+                            <controls:Glyph Data="{StaticResource IconPlay}" Filled="True" Foreground="{DynamicResource AccentBrush}"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <Trigger SourceName="Row" Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource SoftBrush}"/></Trigger>
+                <DataTrigger Binding="{Binding IsCurrent}" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource SelectedBrush}"/></DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+<Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="{Binding RailWidth, RelativeSource={RelativeSource AncestorType=Window}}"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Border Background="{DynamicResource RailBrush}" BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,0,1,0" Padding="12,18,12,14">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top">
+                    <StackPanel Orientation="Horizontal" Margin="5,0,0,26">
+                        <Border Width="33" Height="33" CornerRadius="10" Background="{DynamicResource AccentBrush}">
+                            <controls:Glyph Data="{StaticResource IconBrand}" Foreground="{DynamicResource AccentTextBrush}" Width="21" Height="21"/>
+                        </Border>
+                        <TextBlock Text="Cozy" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="22" FontWeight="ExtraBold"
+                                   Visibility="{Binding RailExpanded, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ShowWhenTrue}}"/>
+                    </StackPanel>
+                    <RadioButton GroupName="Sections" Style="{StaticResource RailLink}" IsChecked="{Binding IsAll, Mode=OneWay}"
+ Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static models:LibrarySection.All}" ToolTip="All games" AutomationProperties.Name="All games">
+ <StackPanel Orientation="Horizontal"><controls:Glyph Data="{StaticResource IconLibrary}" /><TextBlock Text="All games" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="{Binding RailExpanded, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ShowWhenTrue}}"/></StackPanel>
+</RadioButton>
+                    <RadioButton GroupName="Sections" Style="{StaticResource RailLink}" IsChecked="{Binding IsFavorites, Mode=OneWay}"
+ Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static models:LibrarySection.Favorites}" ToolTip="Favorites" AutomationProperties.Name="Favorites">
+ <StackPanel Orientation="Horizontal"><controls:Glyph Data="{StaticResource IconHeart}" /><TextBlock Text="Favorites" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="{Binding RailExpanded, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ShowWhenTrue}}"/></StackPanel>
+</RadioButton>
+                    <RadioButton GroupName="Sections" Style="{StaticResource RailLink}" IsChecked="{Binding IsHiddenSection, Mode=OneWay}"
+ Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static models:LibrarySection.Hidden}" ToolTip="Hidden" AutomationProperties.Name="Hidden">
+ <StackPanel Orientation="Horizontal"><controls:Glyph Data="{StaticResource IconHidden}" /><TextBlock Text="Hidden" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="{Binding RailExpanded, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ShowWhenTrue}}"/></StackPanel>
+</RadioButton>
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-                    <Label Content="_Theme" Target="{Binding ElementName=ThemePicker}"
-                           VerticalAlignment="Center" Margin="0,0,10,0" Padding="0" />
-                    <ComboBox x:Name="ThemePicker" ItemsSource="{Binding ThemeOptions}" DisplayMemberPath="Label"
-                              SelectedValuePath="Value" SelectedValue="{Binding SelectedTheme, Mode=TwoWay}" />
-                </StackPanel>
+                <Grid DockPanel.Dock="Bottom">
+                    <ToggleButton x:Name="AppearanceButton" Style="{StaticResource UtilityToggle}" HorizontalAlignment="Left" Padding="11,5"
+                                  ToolTip="Appearance" AutomationProperties.Name="Appearance">
+                        <StackPanel Orientation="Horizontal"><controls:Glyph Data="{StaticResource IconAppearance}" />
+                            <TextBlock Text="Appearance" Margin="10,0,0,0" VerticalAlignment="Center"
+                                       Visibility="{Binding RailExpanded, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ShowWhenTrue}}"/>
+                        </StackPanel>
+                    </ToggleButton>
+                    <Popup x:Name="AppearancePopup" Placement="Top" PlacementTarget="{Binding ElementName=AppearanceButton}" AllowsTransparency="True"
+ StaysOpen="False" IsOpen="{Binding IsChecked, ElementName=AppearanceButton, Mode=TwoWay}" Opened="ToolsOpened"
+ DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+ <Border Margin="0,5,0,5" Padding="11" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1"
+         CornerRadius="11" TextElement.Foreground="{DynamicResource TextBrush}"><ComboBox x:Name="ThemePicker" ItemsSource="{Binding ThemeOptions}" DisplayMemberPath="Label" AutomationProperties.Name="Theme"
+                                      SelectedValuePath="Value" SelectedValue="{Binding SelectedTheme, Mode=TwoWay}"/></Border>
+</Popup>
+                </Grid>
+                <Border/>
             </DockPanel>
         </Border>
 
-        <Grid Grid.Row="1" Margin="24,22,24,14" MaxWidth="1040">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
-            <DockPanel Margin="0,0,0,17">
-                <Button DockPanel.Dock="Right" Content="_Add game" Command="{Binding AddGameCommand}"
-                        Style="{StaticResource PrimaryButton}" VerticalAlignment="Center" />
-                <TextBlock Text="My library" FontSize="32" FontWeight="Bold" />
-            </DockPanel>
-
-            <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource OutlineBrush}"
-                    BorderThickness="1" CornerRadius="16" Padding="20">
-                <Border.Style>
-                    <Style TargetType="Border">
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding HasGames}" Value="True">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Border.Style>
-                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <Grid Width="112" Height="76" Margin="0,0,0,12" IsHitTestVisible="False">
-                        <Border Background="{DynamicResource LavenderBrush}" Width="28" Height="45" CornerRadius="6"
-                                HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="15,0,0,10" />
-                        <Border Background="{DynamicResource TealBrush}" Width="24" Height="54" CornerRadius="6"
-                                HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="47,0,0,10" />
-                        <Border Background="{DynamicResource SunflowerBrush}" Width="23" Height="40" CornerRadius="6"
-                                HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,13,11"
-                                RenderTransformOrigin="0.5,1">
-                            <Border.RenderTransform>
-                                <RotateTransform Angle="-12" />
-                            </Border.RenderTransform>
-                        </Border>
-                        <Border Background="{DynamicResource OutlineBrush}" Height="4" CornerRadius="2"
-                                VerticalAlignment="Bottom" Margin="5,0,5,5" />
-                    </Grid>
-                    <TextBlock Text="Your shelf is empty." FontSize="22" FontWeight="Bold" TextAlignment="Center" />
-                    <TextBlock Text="Add your first game." Foreground="{DynamicResource MutedBrush}" TextAlignment="Center"
-                               Margin="0,4,0,0" />
-                </StackPanel>
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions><RowDefinition Height="66"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <Border BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,0,0,1" Background="{DynamicResource ToolbarBrush}" Padding="25,0">
+                <DockPanel VerticalAlignment="Center">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Padding="12,7" MinHeight="38" Command="{Binding AddGameCommand}"
+                            AutomationProperties.Name="Add game" ToolTip="Add game (Ctrl+N)" Margin="12,0,0,0">
+                        <StackPanel Orientation="Horizontal"><controls:Glyph Data="{StaticResource IconPlus}" Width="16" Height="16"/><TextBlock Text="Add game" Margin="7,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                    </Button>
+                    <Border Background="{DynamicResource FieldBrush}" CornerRadius="9" BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="1"
+                            Height="37" Width="320" MaxWidth="{Binding SearchWidth, RelativeSource={RelativeSource AncestorType=Window}}" HorizontalAlignment="Left">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <controls:Glyph Data="{StaticResource IconSearch}" Width="17" Height="17" Foreground="{DynamicResource MutedBrush}"/>
+                            <TextBox x:Name="SearchBox" Grid.Column="1" Background="Transparent" BorderThickness="0" Padding="0,0,4,0" MinHeight="0"
+                                     AutomationProperties.Name="Search games" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Grid.Column="1" Text="Search games" Foreground="{DynamicResource MutedBrush}" IsHitTestVisible="False" VerticalAlignment="Center">
+                                <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                                </Style></TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock Grid.Column="2" Text="Ctrl F" Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="5,0,9,0" VerticalAlignment="Center"
+                                       Visibility="{Binding RailExpanded, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ShowWhenTrue}}"/>
+                        </Grid>
+                    </Border>
+                </DockPanel>
             </Border>
 
-            <ListBox Grid.Row="1" ItemsSource="{Binding Games}" SelectedItem="{Binding Selection, Mode=TwoWay}"
-                     Visibility="{Binding HasGames, Converter={StaticResource ShowWhenTrue}}"
-                     Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderThickness="0"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True"
-                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                     PreviewKeyDown="GameEnter" AutomationProperties.Name="Game shelf">
-                <ListBox.ItemContainerStyle>
-                    <Style TargetType="ListBoxItem">
-                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                        <Setter Property="Margin" Value="3,4,5,9" />
-                        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
-                        <Setter Property="AutomationProperties.Name" Value="{Binding Game.Title}" />
-                        <EventSetter Event="MouseDoubleClick" Handler="GameDoubleClick" />
-                        <Setter Property="Template">
-                            <Setter.Value>
-                                <ControlTemplate TargetType="ListBoxItem">
-                                    <Border x:Name="Card" CornerRadius="14" Background="{DynamicResource SurfaceBrush}"
-                                            BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1" Padding="12"
-                                            RenderTransformOrigin="0.5,0.5">
-                                        <Border.RenderTransform><TranslateTransform /></Border.RenderTransform>
-                                        <Border.Effect>
-                                            <DropShadowEffect Color="#302234" Opacity="0.09" ShadowDepth="2" BlurRadius="6" />
-                                        </Border.Effect>
-                                        <ContentPresenter HorizontalAlignment="Stretch" />
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsSelected" Value="True">
-                                            <Setter TargetName="Card" Property="Background" Value="{DynamicResource SelectedBrush}" />
-                                        </Trigger>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Trigger.EnterActions>
-                                                <BeginStoryboard>
-                                                    <Storyboard>
-                                                        <DoubleAnimation Storyboard.TargetName="Card" Storyboard.TargetProperty="RenderTransform.Y"
-                                                                         To="-2" Duration="0:0:0.17" />
-                                                    </Storyboard>
-                                                </BeginStoryboard>
-                                            </Trigger.EnterActions>
-                                            <Trigger.ExitActions>
-                                                <BeginStoryboard>
-                                                    <Storyboard>
-                                                        <DoubleAnimation Storyboard.TargetName="Card" Storyboard.TargetProperty="RenderTransform.Y"
-                                                                         To="0" Duration="0:0:0.17" />
-                                                    </Storyboard>
-                                                </BeginStoryboard>
-                                            </Trigger.ExitActions>
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </Setter.Value>
-                        </Setter>
-                    </Style>
-                </ListBox.ItemContainerStyle>
-                <ListBox.ItemTemplate>
-                    <DataTemplate DataType="{x:Type vm:GameRow}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <Border Background="{DynamicResource SoftBrush}" CornerRadius="11" Width="53" Height="56"
-                                    Margin="0,0,13,0">
-                                <Path Data="M3,8 Q3,4 7,4 L17,4 Q21,4 21,8 L23,15 Q23,18 20,18 L16,15 L8,15 L4,18 Q1,18 1,15 Z M6,9 L12,9 M9,6 L9,12 M15,8 L16,8 M18,11 L19,11"
-                                      Stroke="{DynamicResource MutedBrush}" StrokeThickness="1.4"
-                                      StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Grid x:Name="LibraryArea" Grid.Row="1" Margin="25,19,15,8" Visibility="{Binding IsLibrary, Converter={StaticResource ShowWhenTrue}}">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+                <StackPanel>
+                    <TextBlock Text="{Binding SectionTitle}" FontSize="37" FontWeight="ExtraBold" Margin="0,0,0,9"/>
+                    <DockPanel Margin="0,0,10,9">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Background="{DynamicResource FieldBrush}" CornerRadius="9" Padding="2" Margin="0,0,4,0">
+                                <StackPanel Orientation="Horizontal"><RadioButton GroupName="LibraryViews" Style="{StaticResource ViewSwitch}" ToolTip="Cover grid" AutomationProperties.Name="Cover grid"
+ IsChecked="{Binding IsGrid, Mode=OneWay}" Command="{Binding SetViewCommand}" CommandParameter="{x:Static models:LibraryViewMode.Grid}"><controls:Glyph Data="{StaticResource IconGrid}" Width="17" Height="17"/></RadioButton><RadioButton GroupName="LibraryViews" Style="{StaticResource ViewSwitch}" ToolTip="Compact list" AutomationProperties.Name="Compact list"
+ IsChecked="{Binding IsList, Mode=OneWay}" Command="{Binding SetViewCommand}" CommandParameter="{x:Static models:LibraryViewMode.List}"><controls:Glyph Data="{StaticResource IconList}" Width="17" Height="17"/></RadioButton></StackPanel>
                             </Border>
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
-                                <TextBlock Text="{Binding Game.Title}" FontSize="18" FontWeight="Bold"
-                                           TextTrimming="CharacterEllipsis" ToolTip="{Binding Game.Title}" />
-                                <TextBlock Text="{Binding LastPlayedLabel}" Foreground="{DynamicResource MutedBrush}" FontSize="13" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                <Button Content="{Binding PlayLabel}" Style="{StaticResource PrimaryButton}" MinWidth="80"
-                                        IsEnabled="{Binding CanPlay}"
-                                        Command="{Binding DataContext.PlayCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
-                                        CommandParameter="{Binding}" />
-                                <Button Content="Edit" Margin="7,0,0,0" Padding="10,7" IsEnabled="{Binding CanPlay}"
-                                        Command="{Binding DataContext.EditGameCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
-                                        CommandParameter="{Binding}" />
-                                <Button Content="Remove" Margin="7,0,0,0" Padding="10,7" IsEnabled="{Binding CanPlay}"
-                                        Command="{Binding DataContext.RemoveGameCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
-                                        CommandParameter="{Binding}" />
-                            </StackPanel>
-                        </Grid>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
-        </Grid>
+                            <Grid Visibility="{Binding IsGrid, Converter={StaticResource ShowWhenTrue}}">
+                                <ToggleButton x:Name="SizeButton" Style="{StaticResource UtilityToggle}" ToolTip="Cover size" AutomationProperties.Name="Cover size"><controls:Glyph Data="{StaticResource IconSize}" /></ToggleButton>
+                                <Popup x:Name="SizePopup" Placement="Bottom" PlacementTarget="{Binding ElementName=SizeButton}" AllowsTransparency="True"
+ StaysOpen="False" IsOpen="{Binding IsChecked, ElementName=SizeButton, Mode=TwoWay}" Opened="ToolsOpened"
+ DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+ <Border Margin="0,5,0,5" Padding="11" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1"
+         CornerRadius="11" TextElement.Foreground="{DynamicResource TextBrush}"><StackPanel><TextBlock Text="Cover size" FontWeight="Bold" Margin="0,0,0,6"/>
+                                    <Slider x:Name="CoverSize" Width="153" Minimum="130" Maximum="250" TickFrequency="10"
+                                            AutomationProperties.Name="Cover size" IsSnapToTickEnabled="True" Value="{Binding CoverWidth, Mode=TwoWay}"/></StackPanel></Border>
+</Popup>
+                            </Grid>
+                            <Border Width="1" Height="20" Background="{DynamicResource SeparatorBrush}" Margin="4,0"/>
+                            <Grid>
+                                <ToggleButton x:Name="FiltersButton" Style="{StaticResource UtilityToggle}" ToolTip="Filters" AutomationProperties.Name="Filters"><controls:Glyph Data="{StaticResource IconFilter}" /></ToggleButton>
+                                <Popup x:Name="FiltersPopup" Placement="Bottom" PlacementTarget="{Binding ElementName=FiltersButton}" AllowsTransparency="True"
+ StaysOpen="False" IsOpen="{Binding IsChecked, ElementName=FiltersButton, Mode=TwoWay}" Opened="ToolsOpened"
+ DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+ <Border Margin="0,5,0,5" Padding="11" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1"
+         CornerRadius="11" TextElement.Foreground="{DynamicResource TextBrush}"><DockPanel Width="220">
+                                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                                                <Button x:Name="ClearFilters" DockPanel.Dock="Right" Style="{StaticResource QuietAction}" Content="Clear" Command="{Binding ClearFiltersCommand}"/>
+                                                <TextBlock Text="Filters" FontSize="17" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            </DockPanel>
+                                            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="240"><StackPanel>
+                                                    <StackPanel Margin="0,0,0,8"><TextBlock Text="Genres" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" FontSize="12"/>
+<ItemsControl ItemsSource="{Binding GenreFilters}">
+ <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+ <ItemsControl.ItemTemplate><DataTemplate><CheckBox Content="{Binding Label}" IsChecked="{Binding Selected}"
+ Foreground="{DynamicResource TextBrush}" Margin="0,3,12,3"/></DataTemplate></ItemsControl.ItemTemplate>
+</ItemsControl></StackPanel><StackPanel Margin="0,0,0,8"><TextBlock Text="Tags" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" FontSize="12"/>
+<ItemsControl ItemsSource="{Binding TagFilters}">
+ <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+ <ItemsControl.ItemTemplate><DataTemplate><CheckBox Content="{Binding Label}" IsChecked="{Binding Selected}"
+ Foreground="{DynamicResource TextBrush}" Margin="0,3,12,3"/></DataTemplate></ItemsControl.ItemTemplate>
+</ItemsControl></StackPanel><StackPanel Margin="0,0,0,8"><TextBlock Text="Status" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" FontSize="12"/>
+<ItemsControl ItemsSource="{Binding StatusFilters}">
+ <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+ <ItemsControl.ItemTemplate><DataTemplate><CheckBox Content="{Binding Label}" IsChecked="{Binding Selected}"
+ Foreground="{DynamicResource TextBrush}" Margin="0,3,12,3"/></DataTemplate></ItemsControl.ItemTemplate>
+</ItemsControl></StackPanel>
+                                            </StackPanel></ScrollViewer>
+                                        </DockPanel></Border>
+</Popup>
+                            </Grid>
+                            <Grid>
+                                <ToggleButton x:Name="SortButton" Style="{StaticResource UtilityToggle}" ToolTip="Sort games" AutomationProperties.Name="Sort games"><controls:Glyph Data="{StaticResource IconSort}" /></ToggleButton>
+                                <Popup x:Name="SortPopup" Placement="Bottom" PlacementTarget="{Binding ElementName=SortButton}" AllowsTransparency="True"
+ StaysOpen="False" IsOpen="{Binding IsChecked, ElementName=SortButton, Mode=TwoWay}" Opened="ToolsOpened"
+ DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+ <Border Margin="0,5,0,5" Padding="11" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1"
+         CornerRadius="11" TextElement.Foreground="{DynamicResource TextBrush}"><StackPanel>
+                                            <ComboBox x:Name="SortPicker" ItemsSource="{Binding SortOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                                      SelectedValue="{Binding Sort, Mode=TwoWay}" AutomationProperties.Name="Sort by"/>
+                                            <Button Content="{Binding SortDirectionLabel}" Command="{Binding ToggleSortCommand}" Style="{StaticResource QuietAction}" Margin="0,4,0,0"/>
+                                        </StackPanel></Border>
+</Popup>
+                            </Grid>
+                        </StackPanel>
+                        <TextBlock Text="{Binding CountLabel}" FontSize="14" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
+                </StackPanel>
+                <ItemsControl Grid.Row="1" ItemsSource="{Binding ActiveFilters}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate><DataTemplate>
+                        <Button Content="{Binding ChipLabel}" Margin="0,0,6,7" Padding="8,3" MinHeight="28" Command="{Binding DataContext.RemoveFilterCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/>
+                    </DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
 
-        <TextBlock Grid.Row="2" Text="{Binding Notice}" Foreground="{DynamicResource ErrorBrush}"
-                   TextWrapping="Wrap" MaxWidth="1040" Margin="24,0,24,14" AutomationProperties.LiveSetting="Polite">
-            <TextBlock.Style>
-                <Style TargetType="TextBlock">
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding Notice}" Value="">
-                            <Setter Property="Visibility" Value="Collapsed" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </TextBlock.Style>
-        </TextBlock>
+                <Grid Grid.Row="2" x:Name="ShelfArea" SizeChanged="ShelfSizeChanged" PreviewKeyDown="ShelfKeyDown">
+                    <ListBox x:Name="GridShelf" Style="{StaticResource ShelfItems}" ItemsSource="{Binding CoverRows}" Visibility="{Binding IsGrid, Converter={StaticResource ShowWhenTrue}}"
+                             AutomationProperties.Name="Cover grid" GotKeyboardFocus="GridFocused" KeyboardNavigation.TabNavigation="Once">
+                        <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem" BasedOn="{StaticResource ShelfItem}">
+                            <Setter Property="Focusable" Value="False"/><Setter Property="IsTabStop" Value="False"/>
+                        </Style></ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate><DataTemplate>
+                            <ItemsControl ItemsSource="{Binding}" ItemTemplate="{StaticResource GridCardTemplate}">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                        </DataTemplate></ListBox.ItemTemplate>
+                    </ListBox>
+                    <ListBox x:Name="ListShelf" Style="{StaticResource ShelfItems}" ItemsSource="{Binding VisibleGames}"
+                             SelectedItem="{Binding Selection, Mode=TwoWay}" ItemTemplate="{StaticResource ListGameTemplate}"
+                             Visibility="{Binding IsList, Converter={StaticResource ShowWhenTrue}}" AutomationProperties.Name="Game list" GotKeyboardFocus="ListFocused">
+                        <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem" BasedOn="{StaticResource ShelfItem}">
+                            <Setter Property="AutomationProperties.Name" Value="{Binding Game.Title}"/>
+                            <Setter Property="AutomationProperties.HelpText" Value="Enter plays. Space opens details."/>
+                            <EventSetter Event="MouseDoubleClick" Handler="ListDoubleClick"/>
+                        </Style></ListBox.ItemContainerStyle>
+                    </ListBox>
+                    <Border Visibility="{Binding IsEmpty, Converter={StaticResource ShowWhenTrue}}" Background="{DynamicResource BackgroundBrush}">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="12,0,12,18">
+                            <Grid Height="173" Width="270" Visibility="{Binding ShowWelcome, Converter={StaticResource ShowWhenTrue}}">
+                                <Grid x:Name="WelcomeFallback">
+                                    <Border Background="{DynamicResource PosterLavenderBrush}" CornerRadius="39" Width="119" Height="80" Opacity="0.5"/>
+                                    <controls:Glyph Data="{StaticResource IconController}" Width="52" Height="52" Foreground="{DynamicResource MutedBrush}"/>
+                                </Grid>
+                                <Image x:Name="WelcomeImage" Stretch="Uniform"/>
+                            </Grid>
+                            <TextBlock Text="{Binding EmptyTitle}" FontSize="23" FontWeight="ExtraBold" TextAlignment="Center" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding EmptyHint}" Foreground="{DynamicResource MutedBrush}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            <Button Content="Add your first game" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center"
+                                    Command="{Binding AddGameCommand}" Margin="0,14,0,0" Visibility="{Binding ShowWelcome, Converter={StaticResource ShowWhenTrue}}"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+            <views:GameDetailsView x:Name="DetailsPage" Grid.Row="1" Visibility="{Binding HasDetails, Converter={StaticResource ShowWhenTrue}}"/>
+            <TextBlock Grid.Row="2" Text="{Binding Notice}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="25,0,22,11"
+                       AutomationProperties.LiveSetting="Polite">
+                <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
+                    <DataTrigger Binding="{Binding Notice}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                </Style.Triggers></Style></TextBlock.Style>
+            </TextBlock>
+        </Grid>
+        <Border x:Name="DropOverlay" Grid.ColumnSpan="2" Visibility="Collapsed" IsHitTestVisible="False" Margin="12"
+                Background="{DynamicResource SurfaceBrush}" Opacity="0.95" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2" CornerRadius="16">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="14">
+                <controls:Glyph Data="{StaticResource IconPlus}" Foreground="{DynamicResource AccentBrush}" Width="46" Height="46"/>
+                <TextBlock x:Name="DropHint" Text="Drop to add games" FontSize="25" FontWeight="Bold" TextAlignment="Center" TextWrapping="Wrap" Margin="0,9,0,0"/>
+            </StackPanel>
+        </Border>
     </Grid>
 </Window>
